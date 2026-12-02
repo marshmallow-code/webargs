@@ -51,7 +51,12 @@ class WebArgsTornadoMultiDictProxy(MultiDictProxy):
 
     def __getitem__(self, key: str) -> typing.Any:
         try:
-            value = self.data.get(key, core.missing)
+            if key in self.multiple_keys and hasattr(self.data, "get_list"):
+                # HTTPHeaders joins repeated values on `get()`, so read the
+                # individual values with `get_list()` instead
+                value = self.data.get_list(key) if key in self.data else core.missing
+            else:
+                value = self.data.get(key, core.missing)
             if value is core.missing:
                 return core.missing
             if key in self.multiple_keys:
