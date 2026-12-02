@@ -113,6 +113,15 @@ def parse_json(s: typing.AnyStr, *, encoding: str = "utf-8") -> typing.Any:
                 doc=str(exc.object),
                 pos=exc.start,
             ) from exc
+        except LookupError as exc:
+            # ``encoding`` may come from a request's Content-Type charset and
+            # therefore be entirely client-controlled; an unknown codec raises
+            # LookupError, which callers expect to surface as a JSON error.
+            raise json.JSONDecodeError(
+                f"Unknown encoding: {encoding}",
+                doc=str(s),
+                pos=0,
+            ) from exc
     return json.loads(decoded)
 
 

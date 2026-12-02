@@ -34,6 +34,13 @@ Other changes:
 * Drop support for aiohttp < 3.13.0 (:pr:`1023`).
 * Drop support for marshmallow < 4.0.0 (:pr:`1023`).
 
+Bug fixes:
+
+* ``PyramidParser`` and ``AIOHTTPParser`` now return a 400 ``{"json": ["Invalid
+  JSON body."]}`` error, matching the other parsers, when a JSON request's
+  ``Content-Type`` declares an unknown charset, instead of raising an uncaught
+  ``LookupError`` and failing with a 500 (:issue:`1120`).
+
 8.7.1 (2025-10-29)
 ******************
 

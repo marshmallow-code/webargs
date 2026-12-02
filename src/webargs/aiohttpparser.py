@@ -22,6 +22,7 @@ Example: ::
 
 from __future__ import annotations
 
+import codecs
 import typing
 
 from aiohttp import web, web_exceptions
@@ -100,6 +101,19 @@ class AIOHTTPParser(core.Parser[web.Request]):
         """Return a parsed json payload from the request."""
         if not (req.body_exists and is_json_request(req)):
             return core.missing
+        try:
+            # ``req.json()`` decodes the body with ``req.charset``, which is
+            # taken verbatim from the client-supplied Content-Type header.
+            # ``bytes.decode`` raises LookupError for an unregistered codec, so
+            # validate the charset here (before any other work) to surface only
+            # that specific failure as an invalid-JSON error.
+            if req.charset is not None:
+                codecs.lookup(req.charset)
+        except LookupError:
+            return self._handle_invalid_json_error(
+                json.JSONDecodeError(f"Unknown encoding: {req.charset}", doc="", pos=0),
+                req,
+            )
         try:
             return await req.json(loads=json.loads)
         except json.JSONDecodeError as exc:
