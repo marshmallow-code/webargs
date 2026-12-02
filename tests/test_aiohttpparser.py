@@ -38,6 +38,17 @@ class TestAIOHTTPParser(CommonTestCase):
     def test_parse_match_info(self, testapp):
         assert testapp.get("/echo_match_info/42").json == {"mymatch": 42}
 
+    # regression test for https://github.com/marshmallow-code/webargs/issues/1120
+    def test_unknown_json_charset_returns_400(self, testapp):
+        res = testapp.post(
+            "/echo_json",
+            b'{"name": "Steve"}',
+            headers={"Content-Type": "application/json; charset=not-a-charset"},
+            expect_errors=True,
+        )
+        assert res.status_code == 400
+        assert res.json == {"json": ["Invalid JSON body."]}
+
     def test_use_args_on_method_handler(self, testapp):
         assert testapp.get("/echo_method").json == {"name": "World"}
         assert testapp.get("/echo_method?name=Steve").json == {"name": "Steve"}
