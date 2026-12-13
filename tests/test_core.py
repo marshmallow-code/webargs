@@ -934,6 +934,19 @@ def test_use_kwargs_with_arg_missing(web_request, parser):
     assert viewfunc() == {"username": "foo"}
 
 
+@pytest.mark.parametrize(
+    "field",
+    [
+        fields.DelimitedList(fields.Int(), allow_none=True),
+        fields.DelimitedTuple((fields.Int(), fields.Int()), allow_none=True),
+    ],
+)
+def test_delimited_none_roundtrip(field):
+    schema = Schema.from_dict({"ids": field})()
+    data = {"ids": None}
+    assert schema.dump(schema.load(data)) == data
+
+
 def test_delimited_list_empty_string(web_request, parser):
     web_request.json = {"dates": ""}
     schema_cls = Schema.from_dict({"dates": fields.DelimitedList(fields.Str())})
