@@ -4,6 +4,10 @@ Changelog
 9.0.0 (unreleased)
 ******************
 
+Bug fixes:
+
+* Preserve ``None`` when dumping ``DelimitedList`` and ``DelimitedTuple`` fields.
+
 Features:
 
 * *Backwards-incompatible*: Remove ``__version__``, ``__parsed_version__``, and

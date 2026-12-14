@@ -45,6 +45,8 @@ class DelimitedFieldMixin:
     empty_value: typing.Any = ma.missing
 
     def _serialize(self, value, attr, obj, **kwargs):
+        if value is None:
+            return None
         # serializing will start with parent-class serialization, so that we correctly
         # output lists of non-primitive types, e.g. DelimitedList(DateTime)
         return self.delimiter.join(
