@@ -25,7 +25,7 @@ repos:
     language_version: python3
     files: ^src/webargs/
     additional_dependencies:
-      - marshmallow>=3,<4
+      - marshmallow>=4,<5
       - packaging
       - flask
 
